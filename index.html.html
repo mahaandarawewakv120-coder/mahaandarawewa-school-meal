@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>පාසල් ආහාර වැඩසටහන - මහ අන්දරවැව ක.වි.</title>
+    <!-- වෙනම manifest ගොනුවකට සම්බන්ධ කිරීම -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1b5e20">
+    <link rel="apple-touch-icon" href="icon.png">
+
+    <style>
+        :root {
+            --primary: #1b5e20;
+            --primary-light: #2e7d32;
+            --secondary: #f57c00;
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --border: #dce4ec;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', 'Noto Sans Sinhala', Arial, sans-serif; }
+        body { margin: 0; background-color: var(--bg); color: var(--text); padding-bottom: 50px; }
+        
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 18px 15px;
+            text-align: center;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+        }
+        header h1 { margin: 10px 0 0; font-size: 1.4rem; }
+        header p { margin: 5px 0 0; font-size: 0.9rem; opacity: 0.9; }
+
+        /* Navigation Tabs */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            flex: 1;
+            min-width: 140px;
+            max-width: 260px;
+            padding: 14px 10px;
+            border: none;
+            background: none;
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: #555;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: 0.2s;
+        }
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+            background-color: #f1f8e9;
+        }
+
+        /* Container & Cards */
+        .container { max-width: 1200px; margin: 20px auto; padding: 0 12px; }
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+        }
+        .section-title {
+            margin-top: 0;
+            color: var(--primary);
+            border-bottom: 2px solid #e8f5e9;
+            padding-bottom: 8px;
+            font-size: 1.15rem;
+        }
+
+        /* Controls Bar */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: 0.85rem; font-weight: bold; margin-bottom: 5px; color: #34495e; }
+        .form-group input, .form-group select {
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background: #fff;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(27,94,32,0.15);
+        }
+
+        /* Buttons */
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 15px; }
+        .btn {
+            padding: 11px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-light); }
+        .btn-secondary { background: var(--secondary); color: white; }
+        .btn-secondary:hover { background: #ef6c00; }
+        .btn-danger { background: #c62828; color: white; }
+        .btn-danger:hover { background: #b71c1c; }
+
+        /* Tables */
+        .table-responsive { overflow-x: auto; margin-top: 15px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+            background: white;
+        }
+        th, td {
+            border: 1px solid #333;
+            padding: 6px 5px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        th { background-color: #e8f5e9; color: #1b5e20; font-weight: bold; }
+        tfoot td { background-color: #f1f8e9; font-weight: bold; font-size: 0.88rem; }
+        .text-left { text-align: left; }
+
+        /* Toast Notification */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #2e7d32;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 14px;
+            position: fixed;
+            z-index: 1000;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        #toast.show { visibility: visible; animation: fadein 0.3s, fadeout 0.3s 2.2s; }
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .report-header { text-align: center; margin-bottom: 12px; }
+        .report-header h3, .report-header h4 { margin: 4px 0; }
+        .report-meta {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            gap: 10px;
+        }
+        .sig-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            font-size: 0.85rem;
+            text-align: center;
+            gap: 15px;
+        }
+        .sig-box { flex: 1; padding-top: 25px; border-top: 1px dotted #000; }
+
+        /* Print / PDF Styling */
+        @media print {
+            body { background: white; padding: 0; }
+            header, .tabs, .no-print, #toast { display: none !important; }
+            .container { max-width: 100%; margin: 0; padding: 0; }
+            .card { box-shadow: none; border: none; padding: 0; margin: 0; }
+            .tab-content { display: none !important; }
+            .tab-content.print-active { display: block !important; }
+            table { font-size: 10px; }
+            th, td { padding: 3px 2px; border: 1px solid #000 !important; }
+            th { background-color: #f0f0f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            @page { size: landscape; margin: 8mm; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="no-print">
+    <img src="your-school-photo.jpg" alt="පාසල් ආහාර වැඩසටහන" style="max-height: 120px; width: auto; border-radius: 8px; display: block; margin: 0 auto;">
+    <h1>පාසල් ආහාර වැඩසටහන - කළමනාකරණ පද්ධතිය</h1>
+    <p>මහ අන්දරවැව කනිෂ්ඨ විද්‍යාලය | කලාප අධ්‍යාපන කාර්යාලය - පුත්තලම</p>
+</header>
+
+<div class="tabs no-print">
+    <button class="tab-btn active" onclick="switchTab('entry')">📝 දෛනික දත්ත ඇතුළත් කිරීම</button>
+    <button class="tab-btn" onclick="switchTab('annex5')">📄 ඇමුණුම 05 (දෛනික වාර්තාව)</button>
+    <button class="tab-btn" onclick="switchTab('annex9')">💰 ඇමුණුම 09 (මූල්‍ය වාර්තාව)</button>
+</div>
+
+<div class="container">
+
+    <div class="card no-print">
+        <div class="controls-grid">
+            <div class="form-group">
+                <label>වර්ෂය (Year)</label>
+                <select id="globalYear" onchange="loadMonthData()"></select>
+            </div>
+            <div class="form-group">
+                <label>මාසය (Month)</label>
+                <select id="globalMonth" onchange="loadMonthData()">
+                    <option value="01">ජනවාරි (January)</option>
+                    <option value="02">පෙබරවාරි (February)</option>
+                    <option value="03">මාර්තු (March)</option>
+                    <option value="04">අප්‍රේල් (April)</option>
+                    <option value="05">මැයි (May)</option>
+                    <option value="06">ජූනි (June)</option>
+                    <option value="07">ජූලි (July)</option>
+                    <option value="08">අගෝස්තු (August)</option>
+                    <option value="09">සැප්තැම්බර් (September)</option>
+                    <option value="10">ඔක්තෝබර් (October)</option>
+                    <option value="11">නොවැම්බර් (November)</option>
+                    <option value="12">දෙසැම්බර් (December)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>ශ්‍රේණිය (ඇමුණුම 05)</label>
+                <input type="text" id="schoolGrade" value="1-9" onchange="saveGlobalSettings()">
+            </div>
+            <div class="form-group">
+                <label>නාම ලේඛනයේ ශිෂ්‍ය සංඛ්‍යාව (140-150)</label>
+                <select id="totalEnrolled" onchange="saveGlobalSettings(); renderReports();"></select>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 1: DAILY DATA ENTRY -->
+    <div id="tab-entry" class="tab-content active">
+        <div class="card">
+            <h2 class="section-title">දෛනික තොරතුරු ඇතුළත් කිරීම (ස්වයංක්‍රීයව Save වේ)</h2>
+            
+            <div class="controls-grid">
+                <div class="form-group">
+                    <label>දිනය (Date)</label>
+                    <input type="date" id="entryDate" onchange="loadSelectedDateRecord()">
+                </div>
+                <div class="form-group">
+                    <label>ගැහැණු ළමුන් පැමිණීම</label>
+                    <input type="number" id="girlsCount" min="0" placeholder="උදා: 65" oninput="calcEntryTotal()">
+                </div>
+                <div class="form-group">
+                    <label>පිරිමි ළමුන් පැමිණීම</label>
+                    <input type="number" id="boysCount" min="0" placeholder="උදා: 70" oninput="calcEntryTotal()">
+                </div>
+                <div class="form-group">
+                    <label>මුළු පැමිණීම (ස්වයංක්‍රීයයි)</label>
+                    <input type="number" id="totalPresent" readonly style="background:#e8f5e9; font-weight:bold;">
+                </div>
+            </div>
+
+            <h3 style="color:#2e7d32; font-size:1rem; margin-top:15px; margin-bottom:10px;">ලබා දුන් ආහාර වට්ටෝරුව (ඇමුණුම 13 අනුව)</h3>
+            <div class="controls-grid">
+                <div class="form-group">
+                    <label>ප්‍රධාන ආහාරය (බත්/වෙනත්)</label>
+                    <select id="foodRice">
+                        <option value="">-- තෝරන්න --</option>
+                        <option value="බත්">බත්</option>
+                        <option value="කහ බත්">කහ බත්</option>
+                        <option value="ෆ්‍රයිඩ් රයිස්">ෆ්‍රයිඩ් රයිස්</option>
+                        <option value="තක්කාලි බත්">තක්කාලි බත්</option>
+                        <option value="කිරිබත් / මුංඇට කිරිබත්">කිරිබත් / මුංඇට කිරිබත්</option>
+                        <option value="තෝසේ">තෝසේ</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>පරිප්පු / ධාන්‍ය වර්ගය</label>
+                    <select id="foodPulse">
+                        <option value="">-- තෝරන්න --</option>
+                        <option value="පරිප්පු ව්‍යාංජනය">පරිප්පු ව්‍යාංජනය</option>
+                        <option value="තෙම්පරාදු පරිප්පු">තෙම්පරාදු පරිප්පු</option>
+                        <option value="සාම්බාරු සමග පරිප්පු">සාම්බාරු සමග පරිප්පු</option>
+                        <option value="මුං ඇට ව්‍යාංජනය">මුං ඇට ව්‍යාංජනය</option>
+                        <option value="තෙම්පරාදු මුං ඇට">තෙම්පරාදු මුං ඇට</option>
+                        <option value="කඩල ව්‍යාංජනය">කඩල ව්‍යාංජනය</option>
+                        <option value="කව්පි ව්‍යාංජනය">කව්පි ව්‍යාංජනය</option>
+                        <option value="සාම්බාරු සමග කඩල">සාම්බාරු සමග කඩල</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>එළවළු 1</label>
+                    <select id="foodVeg1" class="veg-select"></select>
+                </div>
+                <div class="form-group">
+                    <label>එළවළු 2 (අවශ්‍ය නම්)</label>
+                    <select id="foodVeg2" class="veg-select"></select>
+                </div>
+                <div class="form-group">
+                    <label>පලා වර්ගය / මැල්ලුම / සලාද</label>
+                    <select id="foodLeaf" class="leaf-select"></select>
+                </div>
+                <div class="form-group">
+                    <label>සත්ත්වමය ආහාර (මාළු/මස්/කරවල/බිත්තර)</label>
+                    <select id="foodProtein">
+                        <option value="">-- තෝරන්න --</option>
+                        <option value="වැව් මාළු">වැව් මාළු</option>
+                        <option value="මුහුදු මාළු">මුහුදු මාළු</option>
+                        <option value="ගඟේ මාළු">ගඟේ මාළු</option>
+                        <option value="ටින් මාළු / සැමන්">ටින් මාළු / සැමන්</option>
+                        <option value="කරවල">කරවල</option>
+                        <option value="හාල්මැස්සෝ / කූනිස්සෝ">හාල්මැස්සෝ / කූනිස්සෝ</option>
+                        <option value="කුකුළු මස්">කුකුළු මස්</option>
+                        <option value="තැම්බූ බිත්තර">තැම්බූ බිත්තර</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>පලතුරු වර්ගය</label>
+                    <select id="foodFruit" class="fruit-select"></select>
+                </div>
+                <div class="form-group">
+                    <label>වෙනත් / මෙනුවේ නැති දේවල් (ටයිප් කරන්න)</label>
+                    <input type="text" id="foodCustom" placeholder="උදා: පපඩම්, වඩේ, මී කිරි">
+                </div>
+            </div>
+
+            <h3 style="color:#2e7d32; font-size:1rem; margin-top:15px; margin-bottom:10px;">මූල්‍ය සහ අධීක්ෂණ තොරතුරු</h3>
+            <div class="controls-grid">
+                <div class="form-group">
+                    <label>සහල් ප්‍රදානය කළ ආයතනය</label>
+                    <select id="riceDonor">
+                        <option value="ලෝක බැංකුව">ලෝක බැංකුව</option>
+                        <option value="ආසියානු සංවර්ධන බැංකුව">ආසියානු සංවර්ධන බැංකුව</option>
+                        <option value="පරිත්‍යාග මඟින්">පරිත්‍යාග මඟින්</option>
+                        <option value="සැපයුම්කරුවන් මගින්">සැපයුම්කරුවන් මගින්</option>
+                        <option value="වෙනත්">වෙනත්</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ලබා දුන් බිත්තර ප්‍රමාණය</label>
+                    <input type="number" id="eggCount" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label>අත් සේදීම (Auto-fill)</label>
+                    <input type="text" id="handWash" value="හොඳයි">
+                </div>
+                <div class="form-group">
+                    <label>ආහාරවල ප්‍රමාණාත්මක බව (Auto-fill)</label>
+                    <input type="text" id="foodQty" value="සතුටුදායකයි">
+                </div>
+                <div class="form-group">
+                    <label>ආහාරවල ගුණාත්මක බව (Auto-fill)</label>
+                    <input type="text" id="foodQuality" value="ඔව්">
+                </div>
+                <div class="form-group">
+                    <label>අධීක්ෂණ නිලධාරියාගේ නම</label>
+                    <select id="officerName">
+                        <option value="T.M.D.U. තෙන්නකෝන්">T.M.D.U. තෙන්නකෝන්</option>
+                        <option value="J.A.C. ජයසේකර">J.A.C. ජයසේකර</option>
+                        <option value="K. නිරෝෂා">K. නිරෝෂා</option>
+                        <option value="K.H.M.C.U. කුමාර">K.H.M.C.U. කුමාර</option>
+                        <option value="K.P.C.A. විමලසේන">K.P.C.A. විමලසේන</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>අධීක්ෂණ නිලධාරියාගේ සටහන (Auto-fill)</label>
+                    <input type="text" id="officerNote" value="සතුටුදායකයි">
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="saveDailyEntry()">💾 දත්ත සුරකින්න (Save)</button>
+                <button class="btn btn-danger" onclick="deleteDailyEntry()">🗑️ මෙම දිනයේ දත්ත මකන්න</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: ANNEX 05 REPORT -->
+    <div id="tab-annex5" class="tab-content">
+        <div class="card">
+            <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
+                <h2 style="margin:0; color:var(--primary);">ඇමුණුම 05 - පෙරදසුන</h2>
+                <button class="btn btn-secondary" onclick="printReport('tab-annex5')">🖨️ PDF ලෙස Download / Print කරන්න</button>
+            </div>
+
+            <div class="report-header">
+                <div style="text-align:right; font-weight:bold;">ඇමුණුම 05</div>
+                <h3>පාසල් ළමුන් සඳහා ආහාර ලබා දීමේ රජයේ පෝෂණ වැඩසටහන</h3>
+                <h4>ලබා දෙන ආහාර වේල් ක්‍රියාත්මක කිරීම පිළිබඳ දෛනික වාර්තාව - <span class="rep-year"></span></h4>
+            </div>
+            <div class="report-meta">
+                <span>මාසය : <span class="rep-month-name"></span></span>
+                <span>ශ්‍රේණිය : <span id="rep5-grade">1-9</span></span>
+                <span>නාම ලේඛනයේ ශිෂ්‍ය සංඛ්‍යාව : <span class="rep-enrolled"></span></span>
+            </div>
+
+            <div class="table-responsive">
+                <table id="table-annex5">
+                    <thead>
+                        <tr>
+                            <th>දිනය</th>
+                            <th>දෛනික පැමිණීම</th>
+                            <th style="width:28%;">ලබා දුන් ආහාර වට්ටෝරුව</th>
+                            <th>කෑමට පෙර හා පසුව සබන් දමා අත් සේදීම</th>
+                            <th>ආහාරවල ප්‍රමාණාත්මක බව (සතුටුදායක ද)</th>
+                            <th>ආහාරවල ගුණාත්මක බව (ඔව්/නැත)</th>
+                            <th>ගුරු භවතාගේ අත්සන</th>
+                            <th>අධීක්ෂණ නිලධාරියාගේ නම</th>
+                            <th>අධීක්ෂණ නිලධාරියාගේ සටහන</th>
+                            <th>අත්සන</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-annex5"></tbody>
+                </table>
+            </div>
+            <div style="margin-top:15px; font-size:0.85rem;">
+                නියමිත ආහාර වට්ටෝරු ලබා නොදුන් දින ගණන :- .............      හේතුව :- ..................................................................
+            </div>
+            <div style="margin-top:15px; font-size:0.75rem; text-align:center; color:#555;">
+                පාසල් ළමුන් සඳහා ආහාර ලබා දීමේ රජයේ පෝෂණ වැඩසටහන - ඇමුණුම 05 (චක්‍රලේඛ අංක 14/2025)
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: ANNEX 09 REPORT -->
+    <div id="tab-annex9" class="tab-content">
+        <div class="card">
+            <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
+                <h2 style="margin:0; color:var(--primary);">ඇමුණුම 09 - පෙරදසුන</h2>
+                <button class="btn btn-secondary" onclick="printReport('tab-annex9')">🖨️ PDF ලෙස Download / Print කරන්න</button>
+            </div>
+
+            <div class="report-header">
+                <div style="text-align:right; font-weight:bold;">ඇමුණුම 09</div>
+                <h3>පාසල් ළමුන් සඳහා ආහාර ලබා දීමේ රජයේ පෝෂණ වැඩසටහන - <span class="rep-year"></span></h3>
+                <h4>මාසික මූල්‍ය ප්‍රගති වාර්තාව</h4>
+            </div>
+            <div class="report-meta">
+                <span>කලාප අධ්‍යාපන කාර්යාලය : පුත්තලම</span>
+                <span>පාසලේ නම : මහ අන්දරවැව කනිෂ්ඨ විද්‍යාලය</span>
+                <span>මාසය : <span class="rep-month-name"></span></span>
+                <span>අදාළ මුළු ශිෂ්‍ය සංඛ්‍යාව : <span class="rep-enrolled"></span></span>
+            </div>
+
+            <div class="table-responsive">
+                <table id="table-annex9">
+                    <thead>
+                        <tr>
+                            <th>දිනය</th>
+                            <th>ගැහැණු</th>
+                            <th>පිරිමි</th>
+                            <th>එකතුව</th>
+                            <th>පැමිණීමේ ප්‍රතිශතය</th>
+                            <th>ඒකකයක මිල (රු.)</th>
+                            <th>දිනට නියමිත මුදල (රු.)</th>
+                            <th>සහල් ප්‍රදානය කරන ආයතනය</th>
+                            <th style="width:18%;">ආහාර වට්ටෝරුව</th>
+                            <th>ලබා දුන් බිත්තර</th>
+                            <th>ලබා දුන් පලතුරු වර්ගය</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-annex9"></tbody>
+                    <tfoot>
+                        <tr>
+                            <td>එකතුව</td>
+                            <td id="tot-girls">0</td>
+                            <td id="tot-boys">0</td>
+                            <td id="tot-all">0</td>
+                            <td id="tot-pct">-</td>
+                            <td>-</td>
+                            <td id="tot-amount">0.00</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td id="tot-eggs">0</td>
+                            <td>-</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <p style="font-size:0.8rem; margin-top:15px;">
+                සතියකට බිත්තර 1 ක් සමඟ ලබා දී ඇති ආහාර වට්ටෝරුව අනුව නියමිත පරිදි සෑම දිනක ම ආහාර වේල් ලබාදුන් බවත්, ඒවා ලේඛනවල ඇතුළත් කර ඇති බවත් මෙය ඒ අනුව සකස් කරන ලද බවත් සහතික කරමි.
+            </p>
+            <div class="sig-row">
+                <div class="sig-box">විදුහල්පතිගේ අත්සන / දිනය</div>
+                <div class="sig-box">පා.ස.ස. භාණ්ඩාගාරික</div>
+                <div class="sig-box">නිර්දේශය</div>
+                <div class="sig-box">අනුමැතිය</div>
+                <div class="sig-box">වියදම සහතික කිරීම</div>
+            </div>
+            <div style="margin-top:15px; font-size:0.75rem; text-align:center; color:#555;">
+                පාසල් ළමුන් සඳහා ආහාර ලබා දීමේ රජයේ පෝෂණ වැඩසටහන - ඇමුණුම 09 (චක්‍රලේඛ අංක 14/2025)
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div id="toast">දත්ත සාර්ථකව සුරකින ලදී!</div>
+
+<script>
+    const vegetables = [
+        "බණ්ඩක්කා", "මෑකරල්", "බෝංචි", "දඹල", "වට්ටක්කා", "කැරට්", "බීට්", "රාබු",
+        "පතෝල", "අළු කෙසෙල්", "කෙසෙල්මුව", "අවර", "ගෝවා", "මුරුංගා", "මාළු මිරිස්",
+        "නෝකෝල්", "බටු / වම්බටු", "පිපිඤ්ඤා", "කොස්", "දෙල්", "පොළොස්",
+        "මඤ්ඤොක්කා", "බතල", "මිශ්‍ර එළවළු", "එළවළු සලාද"
+    ];
+
+    const leafyGreens = [
+        "කතුරුමුරුංගා කොළ", "මුරුංගා කොළ", "මුගුණුවැන්න", "ගොටුකොළ", "කංකුං",
+        "රාබු කොළ", "නෝකෝල් කොළ", "වට්ටක්කා දළු", "බීට් කොළ", "සාරණ",
+        "තම්පලා", "නිවිති කොළ", "මඤ්ඤොක්කා කොළ", "අඟුණ කොළ", "මැල්ල කොළ",
+        "මිශ්‍ර පලා මැල්ලුම", "පැෂන් කොළ", "සියඹලා කොළ", "ජපන් බටු කොළ", "බතල කොළ",
+        "පොල් මැල්ලුම"
+    ];
+
+    const fruits = [
+        "කෙසෙල්", "අන්නාසි", "පේර", "ගස්ලබු", "කොමඩු", "වෙරළු",
+        "ඩ්‍රැගන් ෆෲට්", "නෙල්ලි", "උගුරැස්ස", "ජම්බු", "කාමරංකා", "අඹ", "දේශීය පලතුරක්"
+    ];
+
+    const monthNamesSi = {
+        "01": "ජනවාරි", "02": "පෙබරවාරි", "03": "මාර්තු", "04": "අප්‍රේල්",
+        "05": "මැයි", "06": "ජූනි", "07": "ජූලි", "08": "අගෝස්තු",
+        "09": "සැප්තැම්බර්", "10": "ඔක්තෝබර්", "11": "නොවැම්බර්", "12": "දෙසැම්බර්"
+    };
+
+    const UNIT_PRICE = 117;
+    const STORAGE_KEY = "school_meal_maha_andarawaewa_v1";
+
+    function initApp() {
+        const vegSelects = document.querySelectorAll('.veg-select');
+        vegSelects.forEach(sel => {
+            sel.innerHTML = '<option value="">-- තෝරන්න --</option>' +
+                vegetables.map(v => `<option value="${v}">${v}</option>`).join('');
+        });
+
+        const leafSelect = document.querySelector('.leaf-select');
+        leafSelect.innerHTML = '<option value="">-- තෝරන්න --</option>' +
+            leafyGreens.map(l => `<option value="${l}">${l}</option>`).join('');
+
+        const fruitSelect = document.querySelector('.fruit-select');
+        fruitSelect.innerHTML = '<option value="">-- තෝරන්න --</option>' +
+            fruits.map(f => `<option value="${f}">${f}</option>`).join('');
+
+        const enrolledSel = document.getElementById('totalEnrolled');
+        for (let i = 140; i <= 150; i++) {
+            const opt = document.createElement('option');
+            opt.value = i;
+            opt.textContent = i;
+            enrolledSel.appendChild(opt);
+        }
+
+        const yearSel = document.getElementById('globalYear');
+        const today = new Date();
+        const curYear = today.getFullYear();
+        for (let y = curYear - 1; y <= curYear + 2; y++) {
+            const opt = document.createElement('option');
+            opt.value = y;
+            opt.textContent = y;
+            if (y === curYear) opt.selected = true;
+            yearSel.appendChild(opt);
+        }
+
+        const curMonth = String(today.getMonth() + 1).padStart(2, '0');
+        document.getElementById('globalMonth').value = curMonth;
+        document.getElementById('entryDate').value = today.toISOString().split('T')[0];
+
+        loadGlobalSettings();
+        loadSelectedDateRecord();
+    }
+
+    function getAllData() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : { settings: { grade: "1-9", enrolled: 145 }, records: {} };
+    }
+
+    function saveAllData(data) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadGlobalSettings() {
+        const data = getAllData();
+        document.getElementById('schoolGrade').value = data.settings.grade || "1-9";
+        document.getElementById('totalEnrolled').value = data.settings.enrolled || 145;
+    }
+
+    function saveGlobalSettings() {
+        const data = getAllData();
+        data.settings.grade = document.getElementById('schoolGrade').value;
+        data.settings.enrolled = parseInt(document.getElementById('totalEnrolled').value) || 145;
+        saveAllData(data);
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = "show";
+        setTimeout(() => { t.className = t.className.replace("show", ""); }, 2500);
+    }
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById('tab-' + tabId).classList.add('active');
+        event.target.classList.add('active');
+        renderReports();
+    }
+
+    function calcEntryTotal() {
+        const g = parseInt(document.getElementById('girlsCount').value) || 0;
+        const b = parseInt(document.getElementById('boysCount').value) || 0;
+        document.getElementById('totalPresent').value = g + b;
+    }
+
+    function loadSelectedDateRecord() {
+        const dateVal = document.getElementById('entryDate').value;
+        if (!dateVal) return;
+
+        const [y, m] = dateVal.split('-');
+        document.getElementById('globalYear').value = y;
+        document.getElementById('globalMonth').value = m;
+
+        const data = getAllData();
+        const rec = data.records[dateVal];
+        if (rec) {
+            document.getElementById('girlsCount').value = rec.girls;
+            document.getElementById('boysCount').value = rec.boys;
+            document.getElementById('totalPresent').value = Number(rec.girls) + Number(rec.boys);
+            document.getElementById('foodRice').value = rec.rice || "";
+            document.getElementById('foodPulse').value = rec.pulse || "";
+            document.getElementById('foodVeg1').value = rec.veg1 || "";
+            document.getElementById('foodVeg2').value = rec.veg2 || "";
+            document.getElementById('foodLeaf').value = rec.leaf || "";
+            document.getElementById('foodProtein').value = rec.protein || "";
+            document.getElementById('foodFruit').value = rec.fruit || "";
+            document.getElementById('foodCustom').value = rec.custom || "";
+            document.getElementById('riceDonor').value = rec.donor || "ලෝක බැංකුව";
+            document.getElementById('eggCount').value = rec.eggs || 0;
+            document.getElementById('handWash').value = rec.handWash || "හොඳයි";
+            document.getElementById('foodQty').value = rec.foodQty || "සතුටුදායකයි";
+            document.getElementById('foodQuality').value = rec.foodQuality || "ඔව්";
+            document.getElementById('officerName').value = rec.officerName || "T.M.D.U. තෙන්නකෝන්";
+            document.getElementById('officerNote').value = rec.officerNote || "සතුටුදායකයි";
+        } else {
+            document.getElementById('girlsCount').value = "";
+            document.getElementById('boysCount').value = "";
+            document.getElementById('totalPresent').value = "";
+            document.getElementById('foodRice').value = "";
+            document.getElementById('foodPulse').value = "";
+            document.getElementById('foodVeg1').value = "";
+            document.getElementById('foodVeg2').value = "";
+            document.getElementById('foodLeaf').value = "";
+            document.getElementById('foodProtein').value = "";
+            document.getElementById('foodFruit').value = "";
+            document.getElementById('foodCustom').value = "";
+            document.getElementById('eggCount').value = 0;
+            document.getElementById('handWash').value = "හොඳයි";
+            document.getElementById('foodQty').value = "සතුටුදායකයි";
+            document.getElementById('foodQuality').value = "ඔව්";
+            document.getElementById('officerNote').value = "සතුටුදායකයි";
+        }
+        renderReports();
+    }
+
+    function saveDailyEntry() {
+        const dateVal = document.getElementById('entryDate').value;
+        if (!dateVal) {
+            alert("කරුණාකර දිනයක් තෝරන්න.");
+            return;
+        }
+        const girls = parseInt(document.getElementById('girlsCount').value) || 0;
+        const boys = parseInt(document.getElementById('boysCount').value) || 0;
+
+        const data = getAllData();
+        data.records[dateVal] = {
+            girls,
+            boys,
+            rice: document.getElementById('foodRice').value,
+            pulse: document.getElementById('foodPulse').value,
+            veg1: document.getElementById('foodVeg1').value,
+            veg2: document.getElementById('foodVeg2').value,
+            leaf: document.getElementById('foodLeaf').value,
+            protein: document.getElementById('foodProtein').value,
+            fruit: document.getElementById('foodFruit').value,
+            custom: document.getElementById('foodCustom').value.trim(),
+            donor: document.getElementById('riceDonor').value,
+            eggs: parseInt(document.getElementById('eggCount').value) || 0,
+            handWash: document.getElementById('handWash').value || "හොඳයි",
+            foodQty: document.getElementById('foodQty').value || "සතුටුදායකයි",
+            foodQuality: document.getElementById('foodQuality').value || "ඔව්",
+            officerName: document.getElementById('officerName').value,
+            officerNote: document.getElementById('officerNote').value || "සතුටුදායකයි"
+        };
+        saveAllData(data);
+        renderReports();
+        showToast("✅ දිනයේ දත්ත සාර්ථකව සුරකින ලදී!");
+    }
+
+    function deleteDailyEntry() {
+        const dateVal = document.getElementById('entryDate').value;
+        if (!dateVal) return;
+        const data = getAllData();
+        if (data.records[dateVal]) {
+            if (confirm(`${dateVal} දිනට අදාළ දත්ත මකා දැමීමට අවශ්‍යද?`)) {
+                delete data.records[dateVal];
+                saveAllData(data);
+                loadSelectedDateRecord();
+                showToast("🗑️ දත්ත මකා දමන ලදී.");
+            }
+        }
+    }
+
+    function loadMonthData() {
+        renderReports();
+    }
+
+    function buildMenuString(rec) {
+        const items = [rec.rice, rec.pulse, rec.veg1, rec.veg2, rec.leaf, rec.protein, rec.fruit, rec.custom];
+        return items.filter(x => x && x.trim() !== "").join(", ");
+    }
+
+    function renderReports() {
+        const year = document.getElementById('globalYear').value;
+        const month = document.getElementById('globalMonth').value;
+        const data = getAllData();
+        const enrolled = parseInt(data.settings.enrolled) || 145;
+        const grade = data.settings.grade || "1-9";
+
+        document.querySelectorAll('.rep-year').forEach(el => el.textContent = year);
+        document.querySelectorAll('.rep-month-name').forEach(el => el.textContent = monthNamesSi[month] || month);
+        document.querySelectorAll('.rep-enrolled').forEach(el => el.textContent = enrolled);
+        document.getElementById('rep5-grade').textContent = grade;
+
+        const tbody5 = document.getElementById('tbody-annex5');
+        tbody5.innerHTML = "";
+        const prefix = `${year}-${month}-`;
+        const datesInMonth = Object.keys(data.records).filter(d => d.startsWith(prefix)).sort();
+
+        if (datesInMonth.length === 0) {
+            tbody5.innerHTML = '<tr><td colspan="10" style="padding:15px; color:#777;">මෙම මාසය සඳහා තවමත් දත්ත ඇතුළත් කර නොමැත.</td></tr>';
+        } else {
+            datesInMonth.forEach(dateKey => {
+                const r = data.records[dateKey];
+                const tot = Number(r.girls) + Number(r.boys);
+                const menuStr = buildMenuString(r);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${dateKey}</td>
+                    <td>${tot}</td>
+                    <td class="text-left">${menuStr}</td>
+                    <td>${r.handWash}</td>
+                    <td>${r.foodQty}</td>
+                    <td>${r.foodQuality}</td>
+                    <td></td>
+                    <td>${r.officerName}</td>
+                    <td>${r.officerNote}</td>
+                    <td></td>
+                `;
+                tbody5.appendChild(tr);
+            });
+        }
+
+        const tbody9 = document.getElementById('tbody-annex9');
+        tbody9.innerHTML = "";
+        let sumGirls = 0, sumBoys = 0, sumAll = 0, sumAmount = 0, sumEggs = 0, activeDays = 0;
+
+        for (let day = 1; day <= 31; day++) {
+            const dStr = String(day).padStart(2, '0');
+            const dateKey = `${year}-${month}-${dStr}`;
+            const r = data.records[dateKey];
+
+            const tr = document.createElement('tr');
+            if (r) {
+                const girls = Number(r.girls) || 0;
+                const boys = Number(r.boys) || 0;
+                const tot = girls + boys;
+                const pct = enrolled > 0 ? ((tot / enrolled) * 100).toFixed(1) + "%" : "0%";
+                const amt = tot * UNIT_PRICE;
+                
+                sumGirls += girls;
+                sumBoys += boys;
+                sumAll += tot;
+                sumAmount += amt;
+                sumEggs += Number(r.eggs) || 0;
+                activeDays++;
+
+                tr.innerHTML = `
+                    <td>${day}</td>
+                    <td>${girls}</td>
+                    <td>${boys}</td>
+                    <td><strong>${tot}</strong></td>
+                    <td>${pct}</td>
+                    <td>${UNIT_PRICE}</td>
+                    <td>${amt.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td>${r.donor || 'ලෝක බැංකුව'}</td>
+                    <td class="text-left">${buildMenuString(r)}</td>
+                    <td>${r.eggs || 0}</td>
+                    <td>${r.fruit || ""}</td>
+                `;
+            } else {
+                tr.innerHTML = `
+                    <td>${day}</td>
+                    <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                `;
+            }
+            tbody9.appendChild(tr);
+        }
+
+        document.getElementById('tot-girls').textContent = sumGirls;
+        document.getElementById('tot-boys').textContent = sumBoys;
+        document.getElementById('tot-all').textContent = sumAll;
+        document.getElementById('tot-pct').textContent = (activeDays > 0 && enrolled > 0)
+            ? ((sumAll / (enrolled * activeDays)) * 100).toFixed(1) + "%"
+            : "-";
+        document.getElementById('tot-amount').textContent = sumAmount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        document.getElementById('tot-eggs').textContent = sumEggs;
+    }
+
+    function printReport(tabId) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('print-active'));
+        document.getElementById(tabId).classList.add('print-active');
+        window.print();
+        setTimeout(() => {
+            document.getElementById(tabId).classList.remove('print-active');
+        }, 500);
+    }
+
+    window.onload = initApp;
+</script>
+</body>
+</html>
